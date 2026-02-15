@@ -1,0 +1,25 @@
+prometheus:
+  url: http://prometheus-operated
+  port: 9090
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 200Mi
+  limits:
+    cpu: 200m
+    memory: 400Mi
+
+rules:
+  default: true
+  custom:
+    - seriesQuery: 'http_requests_total{namespace!=""}'
+      resources:
+        overrides:
+          namespace:
+            resource: namespace
+          pod:
+            resource: pod
+      name:
+        as: rps_per_pod
+      metricsQuery: rate(http_requests_total{<<.LabelMatchers>>}[2m])
